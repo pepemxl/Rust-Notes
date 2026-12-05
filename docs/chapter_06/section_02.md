@@ -145,8 +145,9 @@ figment = { version = "0.10", features = ["env", "toml"] }
 clap = { version = "4", features = ["derive", "env"] }
 
 # Testing
-proptest       = "1"
-testcontainers = "0.21"
+proptest               = "1"
+testcontainers         = "0.23"
+testcontainers-modules = { version = "0.11", features = ["postgres", "redis"] }
 
 # ── Lints globales ────────────────────────────────────────────────────────
 [workspace.lints.rust]
@@ -681,7 +682,8 @@ tokio  = { workspace = true }
 uuid   = { workspace = true }
 
 [dev-dependencies]
-testcontainers = { workspace = true }
+testcontainers         = { workspace = true }
+testcontainers-modules = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
 ```
 
@@ -1256,14 +1258,14 @@ volumes:
 # Etapa 1: planificador de dependencias (cargo-chef)
 # Construye solo las dependencias, aprovechando el caché de Docker layers.
 # Clave: las dependencias cambian raramente; el código cambia a cada commit.
-FROM rust:1.85-slim-bookworm AS planner
+FROM rust:1.96-slim-trixie AS planner
 WORKDIR /app
 RUN cargo install cargo-chef --locked
 COPY . .
 RUN cargo chef prepare --recipe-path recipe.json
 
 # Etapa 2: constructor de dependencias (caché)
-FROM rust:1.85-slim-bookworm AS deps
+FROM rust:1.96-slim-trixie AS deps
 WORKDIR /app
 RUN cargo install cargo-chef --locked
 COPY --from=planner /app/recipe.json recipe.json
@@ -1271,7 +1273,7 @@ COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --recipe-path recipe.json
 
 # Etapa 3: constructor del binario
-FROM rust:1.85-slim-bookworm AS builder
+FROM rust:1.96-slim-trixie AS builder
 WORKDIR /app
 
 # Dependencias del sistema para SQLx (libssl, libpq)
@@ -1290,7 +1292,7 @@ COPY . .
 RUN SQLX_OFFLINE=true cargo build --release --bin linkmetrics-server
 
 # Etapa 4: imagen final — Distroless (sin shell, sin apt, sin root)
-FROM gcr.io/distroless/cc-debian12 AS runtime
+FROM gcr.io/distroless/cc-debian13 AS runtime
 WORKDIR /app
 
 # Copiar solo el binario compilado
@@ -1310,7 +1312,7 @@ ENTRYPOINT ["/app/server"]
 
 ```dockerfile
 # infra/Dockerfile.dev — para desarrollo local con hot-reload
-FROM rust:1.85-slim-bookworm
+FROM rust:1.96-slim-trixie
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -1322,7 +1324,8 @@ RUN cargo install bacon --locked
 COPY . .
 
 # Hot-reload: recompila y reinicia al cambiar .rs
-CMD ["cargo", "watch", "-x", "run --bin linkmetrics-server"]
+# (bacon reemplaza a cargo-watch, que ya no se mantiene)
+CMD ["bacon", "run", "--", "--bin", "linkmetrics-server"]
 ```
 
 ---

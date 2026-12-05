@@ -134,7 +134,8 @@ anyhow = "1"
 
 [dev-dependencies]
 reqwest        = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
-testcontainers = { workspace = true }
+testcontainers         = { workspace = true }
+testcontainers-modules = { workspace = true }
 tokio          = { workspace = true, features = ["rt-multi-thread", "macros"] }
 assert_cmd     = "2"
 ```
@@ -1333,51 +1334,51 @@ fn generar_jwt_test() -> String {
 // Levanta un contenedor real de PostgreSQL y Redis para cada test suite.
 // Más lento que integration tests pero verifica el sistema completo.
 
-use testcontainers::{
-    clients::Cli,
-    core::WaitFor,
-    images::postgres::Postgres,
-    Image,
-};
+// testcontainers 0.23+: ya no existe `clients::Cli`; los contenedores se
+// arrancan con `AsyncRunner::start()` y las imágenes vienen de
+// `testcontainers-modules` (features "postgres" y "redis").
+use testcontainers::{runners::AsyncRunner, ContainerAsync};
+use testcontainers_modules::{postgres::Postgres, redis::Redis};
 
 struct TestEnv {
     db_url:    String,
     redis_url: String,
+    // Los contenedores viven mientras viva TestEnv: Drop los destruye.
+    _pg:    ContainerAsync<Postgres>,
+    _redis: ContainerAsync<Redis>,
 }
 
-async fn setup_test_env(docker: &Cli) -> TestEnv {
+async fn setup_test_env() -> TestEnv {
     // PostgreSQL en contenedor efímero
-    let pg_container = docker.run(
-        Postgres::default()
-            .with_env_var("POSTGRES_USER",     "test")
-            .with_env_var("POSTGRES_PASSWORD", "test")
-            .with_env_var("POSTGRES_DB",       "test_linkmetrics"),
-    );
-    let pg_port = pg_container.get_host_port_ipv4(5432);
-    let db_url  = format!("postgres://test:test@localhost:{pg_port}/test_linkmetrics");
+    let pg = Postgres::default()
+        .with_user("test")
+        .with_password("test")
+        .with_db_name("test_linkmetrics")
+        .start()
+        .await
+        .expect("¿Docker está corriendo?");
+    let pg_port = pg.get_host_port_ipv4(5432).await.unwrap();
+    let db_url  = format!("postgres://test:test@127.0.0.1:{pg_port}/test_linkmetrics");
 
-    // Redis en contenedor efímero
-    let redis_container = docker.run(
-        testcontainers::GenericImage::new("redis", "7-alpine")
-            .with_wait_for(WaitFor::message_on_stdout("Ready to accept connections")),
-    );
-    let redis_port = redis_container.get_host_port_ipv4(6379);
-    let redis_url  = format!("redis://localhost:{redis_port}");
+    // Redis en contenedor efímero (el módulo ya espera "Ready to accept connections")
+    let redis = Redis::default().start().await.unwrap();
+    let redis_port = redis.get_host_port_ipv4(6379).await.unwrap();
+    let redis_url  = format!("redis://127.0.0.1:{redis_port}");
 
     // Correr migraciones sobre la DB nueva
     let pool = linkmetrics_db::create_pool(&db_url).await.unwrap();
     linkmetrics_db::run_migrations(&pool).await.unwrap();
 
-    TestEnv { db_url, redis_url }
+    TestEnv { db_url, redis_url, _pg: pg, _redis: redis }
 }
 
 #[tokio::test]
+#[ignore = "requiere Docker: cargo test -- --include-ignored"]
 async fn flujo_completo_crear_y_redirigir() {
-    let docker = Cli::default();
-    let env    = setup_test_env(&docker).await;
+    let env = setup_test_env().await;
 
     // El resto del test igual que integration test pero con DB real
-    // que se destruye al salir del scope (docker.run devuelve RAII)
+    // que se destruye al salir del scope (ContainerAsync implementa Drop)
     println!("DB: {}", env.db_url);
     println!("Redis: {}", env.redis_url);
     // ... igual que el integration test pero con infraestructura real
@@ -1558,8 +1559,8 @@ services:
 
 ```toml
 # fly.toml — deploy en Fly.io (staging gratuito en shared-cpu-1x)
-app    = "linkmetrics-staging"
-region = "mad"   # Madrid; elegir la más cercana
+app            = "linkmetrics-staging"
+primary_region = "mad"   # Madrid; elegir la más cercana
 
 [build]
   dockerfile = "infra/Dockerfile"
@@ -1570,23 +1571,22 @@ region = "mad"   # Madrid; elegir la más cercana
   LM_ENV      = "staging"
   LM_LOG_LEVEL = "info"
 
-[[services]]
-  internal_port = 3000
-  protocol      = "tcp"
+# [http_service] reemplaza al antiguo bloque [[services]] + [[services.ports]]
+[http_service]
+  internal_port        = 3000
+  force_https          = true
+  auto_stop_machines   = "stop"   # staging: apagar sin tráfico
+  auto_start_machines  = true
+  min_machines_running = 0
 
-  [[services.ports]]
-    handlers = ["tls", "http"]
-    port     = 443
-
-  [[services.http_checks]]
-    interval = "10s"
-    timeout  = "5s"
+  [[http_service.checks]]
+    interval     = "10s"
+    timeout      = "5s"
     grace_period = "30s"
-    method   = "GET"
-    path     = "/ready"
+    method       = "GET"
+    path         = "/ready"
 
-[mounts]
-  # Sin mounts — stateless (DB y Redis son servicios externos)
+# Sin [mounts]: stateless (DB y Redis son servicios externos)
 ```
 
 ```bash

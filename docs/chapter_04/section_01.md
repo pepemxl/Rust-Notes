@@ -217,8 +217,10 @@ fn validar_archivo_existente(s: &str) -> Result<PathBuf, String> {
 
 ## Output con color: `owo-colors`
 
-`owo-colors` añade colores sin dependencias pesadas y respeta la variable de entorno
-`NO_COLOR` automáticamente:
+`owo-colors` añade colores sin dependencias pesadas. Ojo: los métodos como
+`.green()` emiten **siempre** los códigos ANSI; no miran `NO_COLOR` ni si la salida es
+una terminal. Para eso usa `if_supports_color` (feature `supports-colors`, ver
+abajo) o la detección de TTY de la siguiente sección:
 
 ```rust
 use owo_colors::OwoColorize;
@@ -254,6 +256,19 @@ pub fn formato_bytes(bytes: u64) -> String {
         format!("{:.1} {}", valor, UNIDADES[idx])
     }
 }
+```
+
+### Respetar `NO_COLOR` y los pipes con `if_supports_color`
+
+```toml
+owo-colors = { version = "4", features = ["supports-colors"] }
+```
+
+```rust
+use owo_colors::{OwoColorize, Stream::Stdout};
+
+// Solo colorea si stdout es una terminal y NO_COLOR no está definida
+println!("{}", "✓ listo".if_supports_color(Stdout, |t| t.green()));
 ```
 
 ### Detección de TTY: no colorear cuando se redirige

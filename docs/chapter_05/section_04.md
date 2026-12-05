@@ -1016,7 +1016,7 @@ allow = [
     "BSD-2-Clause",
     "BSD-3-Clause",
     "ISC",
-    "Unicode-DFS-2016",
+    "Unicode-3.0",          # unicode-ident y ICU (antes Unicode-DFS-2016)
     "CC0-1.0",
 ]
 # deny = ["GPL-3.0"]  # si necesitas evitar ciertas licencias

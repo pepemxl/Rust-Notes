@@ -259,9 +259,9 @@ Ver sección completa en `docs/openapi.yaml` (abajo).
 
 | Capa | Crate | Alternativas | Justificación |
 |------|-------|-------------|---------------|
-| Web | `axum 0.7` | actix-web, rocket | Tower ecosystem, extractors tipados, sin macros mágicas, Community |
+| Web | `axum 0.8` | actix-web, rocket | Tower ecosystem, extractors tipados, sin macros mágicas, Community |
 | DB | `sqlx 0.8` | diesel, sea-orm | SQL verificado en compilación, async nativo, `query_as!` safety |
-| Cache/RL | `redis 0.27` | dragonsong, fred | Redis Streams, cluster mode, Lua scripts para atomic rate limiting |
+| Cache/RL | `redis` (crate) | fred | Redis Streams, cluster mode, Lua scripts para atomic rate limiting |
 | Auth | `jsonwebtoken` | axum-login | Control total sobre JWKS, rotación, scopes custom |
 | Observability | `tracing` + `opentelemetry` | log, slog | OTel nativo, structured JSON, trace propagation |
 | Config | `figment` | config-rs, confy | Layered (File→Env→CLI), serde native, typed |

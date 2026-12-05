@@ -526,8 +526,9 @@ max_width = 100
 tab_spaces = 4
 hard_tabs = false
 newline_style = "Unix"
-imports_granularity = "Crate" # Agrupa imports: std, external, crate
-group_imports = "StdExternalCrate"
+# Solo nightly (`cargo +nightly fmt`); rustfmt estable las ignora:
+# imports_granularity = "Crate" # Agrupa imports: std, external, crate
+# group_imports = "StdExternalCrate"
 ```
 
 ---

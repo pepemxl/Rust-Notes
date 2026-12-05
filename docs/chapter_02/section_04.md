@@ -666,13 +666,14 @@ tab_spaces = 4             # espacios de indentación
 hard_tabs = false          # usa espacios, no tabs
 newline_style = "Unix"     # LF, no CRLF
 
-# Imports
-imports_granularity = "Crate"       # agrupa todos los imports del mismo crate
-group_imports = "StdExternalCrate"  # orden: std → external → crate
-
 # Estilo
 use_small_heuristics = "Default"    # heurística para listas cortas en una línea
-trailing_comma = "Vertical"         # coma final en listas multilínea
+
+# Opciones INESTABLES: solo funcionan con `cargo +nightly fmt`.
+# Con rustfmt estable se ignoran con un warning.
+# imports_granularity = "Crate"       # agrupa todos los imports del mismo crate
+# group_imports = "StdExternalCrate"  # orden: std → external → crate
+# trailing_comma = "Vertical"         # coma final en listas multilínea
 ```
 
 ### Uso en flujo de trabajo

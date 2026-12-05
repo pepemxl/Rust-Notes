@@ -22,7 +22,7 @@ En esta sección aprenderemos:
 - **Ruta E**: tareas async en Embassy sobre hardware real o QEMU, `defmt`
   como sistema de logging zero-cost para embedded.
 - Cómo escribir la documentación final al nivel de un crate del Top 1%.
-- Cómo hacer el release `v1.0.0` con `cargo-release` y `cargo-dist`.
+- Cómo hacer el release `v1.0.0` con `cargo-release` y `dist` (antes `cargo-dist`).
 - Cómo preparar y grabar la charla técnica de 10 minutos.
 
 !!! quote ""
@@ -1306,18 +1306,20 @@ cargo release 1.0.0 --dry-run
 # 3. Ejecutar release (actualiza versión, commit, tag, push)
 cargo release 1.0.0 --execute
 
-# 4. cargo-dist: construir binarios release para todas las plataformas
-cargo dist build --artifacts=all
-# Genera: dist/artifacts/lm-v1.0.0-x86_64-unknown-linux-gnu.tar.gz
-#                          lm-v1.0.0-aarch64-unknown-linux-gnu.tar.gz
-#                          lm-v1.0.0-x86_64-apple-darwin.tar.gz
-#                          etc.
+# 4. dist (antes cargo-dist): construir binarios release para todas las plataformas
+#    Instalar: cargo install cargo-dist --locked  (el binario se llama `dist`)
+#    Configurar una vez: dist init   (genera también el workflow de release)
+dist build --artifacts=all
+# Genera: target/distrib/lm-x86_64-unknown-linux-gnu.tar.xz
+#                        lm-aarch64-unknown-linux-gnu.tar.xz
+#                        lm-x86_64-apple-darwin.tar.xz
+#                        etc.
 
 # 5. Crear GitHub Release con los binarios y el SBOM
 gh release create v1.0.0 \
   --title "LinkMetrics v1.0.0" \
   --notes-file CHANGELOG.md \
-  dist/artifacts/*.tar.gz \
+  target/distrib/*.tar.xz \
   sbom.json
 
 # 6. Firmar la imagen Docker con cosign
