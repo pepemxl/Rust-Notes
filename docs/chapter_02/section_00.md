@@ -610,7 +610,7 @@ pub type Result<T> = std::result::Result<T, ConfigError>;
 default = ["toml", "env"]
 toml = ["dep:toml"]
 json = ["dep:serde_json"]
-yaml = ["dep:serde_yaml"]
+yaml = ["dep:yaml_serde"] # serde_yaml está archivado desde 2024; yaml_serde es su fork mantenido
 env = [] # Std only
 clap = ["dep:clap"] # Integración CLI avanzada
 ```
@@ -623,7 +623,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
         with: components: rustfmt, clippy
       - name: Cache

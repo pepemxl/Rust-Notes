@@ -33,7 +33,7 @@ rustup component add rustfmt clippy rust-src rust-analyzer
 # 3. Herramientas de cargo imprescindibles
 #    (`cargo add`, `cargo remove` y `cargo tree` ya vienen integrados en cargo)
 cargo install cargo-edit      # solo para `cargo upgrade` (actualizar versiones en Cargo.toml)
-cargo install cargo-watch     # cargo watch -x run / -x test / -x clippy
+cargo install bacon           # bacon / bacon test / bacon clippy: recompila al guardar (cargo-watch ya no se mantiene)
 cargo install cargo-outdated  # Ver updates disponibles
 cargo install cargo-audit     # cargo audit (vulnerabilidades CVE)
 cargo install cargo-nextest   # Test runner ultra-rápido (cargo nextest run)
@@ -620,7 +620,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ## ✅ Checklist final del Mes 1 (¿listo para el Mes 2?)
 
-- [ ] **Entorno:** `rustup`, `cargo-watch`, `clippy`, `rust-analyzer` funcionando. `cargo fmt` en save.
+- [ ] **Entorno:** `rustup`, `bacon`, `clippy`, `rust-analyzer` funcionando. `cargo fmt` en save.
 - [ ] **Rustlings:** **100% completado** (hasta `threads` y `macros` básicos si tienes tiempo).
 - [ ] **Ownership:** Explicas *Move vs Copy vs Clone* a un compañero sin mirar apuntes. Dibujas Stack/Heap.
 - [ ] **Borrowing:** Entiendes por qué `&mut` es exclusivo. Escribes funciones tomando `&str` / `&[T]` naturalmente.

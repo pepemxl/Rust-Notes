@@ -181,7 +181,7 @@ overflow-checks = true # = true # Opcional: detecta overflow en prod (costoso)
     services:
       postgres: image: postgres:16-alpine; healthcheck: pg_isready
       redis: image: redis:7-alpine; command: redis-server --appendonly yes
-      minio: image: minio/minio:latest; command: server /data
+      minio: image: cgr.dev/chainguard/minio; command: server /data  # MinIO dejó de publicar imágenes oficiales en 2025
       mailpit: image: axllent/mailpit # SMTP testing
       app: build: context: .; dockerfile: Dockerfile.dev; depends_on: [postgres, redis]; env_file: .env
     ```
@@ -204,7 +204,7 @@ overflow-checks = true # = true # Opcional: detecta overflow en prod (costoso)
     Documenta *por qué* elegiste esa ruta para este proyecto.
 
 ### 🛤️ Ruta A: backend / cloud native (sistemas distribuidos)
-*   **gRPC + Tonic:** Define `proto` en `crates/proto`. Implementa `UserService` gRPC junto a REST. `tonic-build` en `build.rs`.
+*   **gRPC + Tonic:** Define `proto` en `crates/proto`. Implementa `UserService` gRPC junto a REST. `tonic-prost-build` en `build.rs` (desde tonic 0.14 la generación con prost vive en ese crate).
 *   **Kubernetes Operator (kube-rs):** CRD `Project` / `ApiKey`. Controller en Rust (`kube::runtime::Controller`) que reconcilia estado (crea DB, configura Redis, DNS).
 *   **Service Mesh / mTLS:** `linkerd2-proxy` sidecar o `cilium`. Configura `rustls` para mTLS interno automático.
 *   **Distributed Tracing (OpenTelemetry):**

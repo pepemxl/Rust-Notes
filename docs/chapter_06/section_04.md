@@ -115,16 +115,19 @@ message ClickEvent {
 }
 ```
 
-```toml
-# crates/proto/build.rs — generar código Rust desde .proto en tiempo de compilación
+```rust
+// crates/proto/build.rs — generar código Rust desde .proto en tiempo de compilación
+// Desde tonic 0.14, prost vive en crates aparte:
+//   [dependencies]       tonic = "0.14", prost = "0.14", tonic-prost = "0.14"
+//   [build-dependencies] tonic-prost-build = "0.14"
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    tonic_build::configure()
+    tonic_prost_build::configure()
         .build_server(true)
         .build_client(true)
         // Generar derives adicionales para serde (útil para tests)
         .type_attribute(".", "#[derive(serde::Serialize, serde::Deserialize)]")
-        .compile(
+        .compile_protos(
             &["proto/links.proto"],
             &["proto"],
         )?;

@@ -91,7 +91,7 @@ leer código de Rust sin compilarlo enseña la mitad.
 rustup component add rustfmt clippy rust-src rust-analyzer
 
 # Utilidades de cargo (`cargo add`, `cargo remove` y `cargo tree` ya vienen incluidos)
-cargo install cargo-watch cargo-nextest cargo-audit cargo-deny cargo-outdated
+cargo install bacon cargo-nextest cargo-audit cargo-deny cargo-outdated   # bacon: recompila al guardar (cargo-watch ya no se mantiene)
 cargo install cargo-edit        # para `cargo upgrade`
 cargo install flamegraph cargo-criterion cargo-tarpaulin   # rendimiento y cobertura (Mes 2 y 5)
 cargo install sqlx-cli          # migraciones y modo offline de SQLx (Mes 3)

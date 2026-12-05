@@ -571,6 +571,8 @@ busqueda/binaria        time:   [0.9823 µs 0.9871 µs 0.9921 µs]
 
 ### `black_box`: por qué es imprescindible
 
+> En este curso usamos criterion 0.5, donde `criterion::black_box` es válido. Desde criterion 0.6 está deprecado: usa `std::hint::black_box` (estable desde Rust 1.66), que hace lo mismo.
+
 ```rust
 // ❌ MAL: el compilador puede precalcular 2+3=5 en compile-time
 // El benchmark mide prácticamente cero
@@ -1034,7 +1036,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Instalar Rust estable
         uses: dtolnay/rust-toolchain@stable
@@ -1065,7 +1067,7 @@ jobs:
     name: Auditoría de seguridad
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: rustsec/audit-check@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

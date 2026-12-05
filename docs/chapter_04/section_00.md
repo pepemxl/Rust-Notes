@@ -440,7 +440,7 @@ pub struct NginxLog {
 
 pub fn parse_nginx(input: &str) -> IResult<&str, NginxLog> {
     let (input, ip) = take_until(" ").parse(input)?; // IP
-    let (input, _) = tag(" - ").parse(input)?; // ident + auth
+    let (input, _) = take_until("[").parse(input)?; // ident + usuario ("- -")
     let (input, time) = delimited(tag("["), take_until("]"), tag("] ")).parse(input)?;
     let (input, request) = delimited(tag("\""), take_until("\""), tag("\" ")).parse(input)?;
     let (input, status) = map_res(digit1, |s: &str| s.parse::<u16>()).parse(input)?;
@@ -448,7 +448,7 @@ pub fn parse_nginx(input: &str) -> IResult<&str, NginxLog> {
     let (input, body_bytes) = map_res(alt((tag("-"), digit1)), |s: &str| if s == "-" { Ok(0) } else { s.parse::<u64>() }).parse(input)?;
     let (input, _) = tag(" ").parse(input)?;
     let (input, referer) = delimited(tag("\""), take_until("\""), tag("\" ")).parse(input)?;
-    let (input, ua) = take_until("\n").parse(input)?;
+    let (input, ua) = delimited(tag("\""), take_until("\""), tag("\"")).parse(input)?;
     
     let (method, path) = parse_request(request).unwrap_or(("".into(), "".into()));
     
@@ -466,9 +466,7 @@ fn parse_request(request: &str) -> Option<(String, String)> {
 ```rust
 fn bench_nginx_parsing(c: &mut Criterion) {
     let log_line = "192.168.1.1 - - [12/Jan/2024:10:00:00 +0000] \"GET /api/users HTTP/1.1\" 200 1234 \"-\" \"curl/7.68.0\"";
-    let mut parser = NginxParser::new();
-    
-    c.bench_function("nom_nginx_line", |b| b.iter(|| parser.parse(black_box(log_line))));
+    c.bench_function("nom_nginx_line", |b| b.iter(|| parse_nginx(black_box(log_line))));
     // Comparar vs regex manual, vs pest
 }
 ```

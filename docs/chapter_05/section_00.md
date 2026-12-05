@@ -187,7 +187,7 @@ fn start_counter() -> CounterHandle {
 *   **`crossbeam::channel`**: MPSC/SPSC bounded/unbounded. **Más rápido que `std::sync::mpsc` y `tokio::sync::mpsc`** para non-async.
 *   **`crossbeam::epoch`**: **Epoch-based Garbage Collection** para lock-free data structures (Listas, Maps, Queues). Permite `defer_free` seguro sin `Arc` overhead.
 *   **`dashmap::DashMap`**: Sharded `RwLock` (std) o `Mutex` (parking_lot). **Read-heavy workloads**.
-*   **`parking_lot::Mutex` / `RwLock`**: Implementación en user-space (futex). **Mucho más rápido que `std::sync`** (sin envenenamiento, menos syscalls). Úsalo **siempre** en sync code (no async `.await` en guard).
+*   **`parking_lot::Mutex` / `RwLock`**: Más compacto, sin envenenamiento, con fairness y `ReentrantMutex`. Ojo: desde Rust 1.62 el `Mutex` de `std` también usa futex en Linux y la diferencia de velocidad es pequeña; **mide** antes de cambiar. Úsalo **siempre** en sync code (no async `.await` en guard).
 
 #### 4. **Rayon (Data Parallelism)**
 *   `data.par_iter().map(...).collect()`.

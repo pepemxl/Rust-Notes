@@ -1174,7 +1174,7 @@ async fn main() -> anyhow::Result<()> {
 ```yaml
 # docker-compose.yml — entorno de desarrollo completo
 # Uso: docker compose up -d
-# El servidor Rust corre fuera de Docker para desarrollo (cargo watch)
+# El servidor Rust corre fuera de Docker para desarrollo (bacon run)
 
 services:
   # ── Base de datos ────────────────────────────────────────────────────────
@@ -1212,7 +1212,7 @@ services:
 
   # ── Object storage (S3-compatible) ───────────────────────────────────────
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest   # MinIO dejó de publicar imágenes oficiales en oct. 2025
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER:     minioadmin
@@ -1317,7 +1317,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     pkg-config libssl-dev libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-RUN cargo install cargo-watch --locked
+RUN cargo install bacon --locked
 
 COPY . .
 
@@ -1348,7 +1348,7 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -1380,7 +1380,7 @@ jobs:
     env:
       DATABASE_URL: postgres://linkmetrics:linkmetrics_dev@localhost/linkmetrics_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
@@ -1401,7 +1401,7 @@ jobs:
     name: Security
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
 
@@ -1422,7 +1422,7 @@ jobs:
     needs: [lint, test, security]
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Build imagen
         run: |

@@ -650,7 +650,7 @@ services:
     build:
       context: .
       target: builder     # ← solo hasta el stage builder para dev
-    command: cargo watch -x run   # hot-reload (requiere cargo-watch)
+    command: bacon run   # hot-reload (requiere `cargo install bacon`; cargo-watch ya no se mantiene)
     environment:
       DATABASE_URL: postgres://usuario:clave@db:5432/url_shortener
       BASE_URL: http://localhost:3000
@@ -777,7 +777,7 @@ jobs:
       DATABASE_URL: postgres://ci:ci@localhost:5432/url_shortener_ci
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -823,7 +823,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Configurar QEMU (para emulación ARM64)
         uses: docker/setup-qemu-action@v3
